@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jeglek: token listrikmu tahan berapa hari?</title>
+<meta name="description" content="Samakan isi rumah ini dengan rumahmu. Lihat token habis kapan, alat mana yang paling makan listrik, dan jam berapa MCB bakal turun.">
+<meta name="theme-color" content="#0e3f3b">
+<meta property="og:title" content="Jeglek: token listrikmu tahan berapa hari?">
+<meta property="og:description" content="Rumah mini yang menghitung token, biaya tiap alat, dan jam berapa listrik bakal jeglek.">
+<meta property="og:image" content="https://jeglek.vercel.app/kartu.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/huruf/ranchers.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/huruf/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/gaya.css">
+<script type="module" src="/js/aplikasi.js"></script>
+</head>
+<body>
+<main>
+  <section class="panggung" aria-label="Rumah">
+    <div class="layar" id="layar">
+      <canvas id="kanvas" aria-hidden="true"></canvas>
+      <header id="judul">
+        <h1>Jeglek</h1>
+        <p>Samakan isi rumah ini dengan rumahmu. Ketuk alat untuk menyalakan, ketuk ruangan untuk mendekat.</p>
+      </header>
+      <p class="pukul"><span id="pukul">18.30</span></p>
+      <button class="ikon" id="suara" type="button" aria-pressed="true" aria-label="Suara"></button>
+      <button class="kapsul" id="keluar" type="button" hidden>Lihat seluruh rumah</button>
+      <div class="label" id="label" hidden></div>
+      <div class="kartu" id="kartu" hidden>
+        <p><b id="kartuNama"></b><span id="kartuInfo"></span></p>
+        <button type="button" id="kartuAtur">Atur</button>
+      </div>
+      <div class="turun" id="turun" hidden role="alert">
+        <strong aria-hidden="true">Jeglek!</strong>
+        <div class="pesan">
+          <p id="turunTeks"></p>
+          <div id="turunPilihan"></div>
+          <button type="button" class="utama" id="turunNaik">Naikkan MCB</button>
+        </div>
+      </div>
+      <p class="gagal" id="gagal" hidden>Gambar rumah tidak bisa tampil di browser ini. Hitungannya tetap jalan di bawah.</p>
+    </div>
+    <div class="waktu">
+      <button type="button" class="mcb" id="mcb" aria-pressed="true" aria-label="MCB"><i></i><span id="mcbAmpere">4 A</span></button>
+      <div class="hari">
+        <p class="beban"><b id="beban">0 VA</b> <span id="bebanInfo"></span></p>
+        <div class="grafik" id="grafik">
+          <div class="batang" id="batang" aria-hidden="true"></div>
+          <div class="batas" id="batas" aria-hidden="true"></div>
+          <div class="jarum" id="jarum" aria-hidden="true"></div>
+          <input type="range" id="jam" min="0" max="23.75" step="0.25" aria-label="Jam">
+        </div>
+        <div class="skala" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+      </div>
+      <button type="button" class="putar" id="putar">Putar sehari</button>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Hitungan">
+    <div class="lcd">
+      <div class="angka" id="lcdHari" role="img"></div>
+      <div class="ket"><b>hari</b><span id="lcdKwh"></span><span id="lcdHabis"></span></div>
+    </div>
+    <div class="tab" role="tablist" aria-label="Bagian">
+      <button role="tab" id="tab-token" aria-controls="isi-token" aria-selected="true">Token</button>
+      <button role="tab" id="tab-alat" aria-controls="isi-alat" aria-selected="false" tabindex="-1">Isi rumah</button>
+      <button role="tab" id="tab-ukur" aria-controls="isi-ukur" aria-selected="false" tabindex="-1">Cek meteran</button>
+    </div>
+
+    <div role="tabpanel" id="isi-token" aria-labelledby="tab-token">
+      <div class="isian">
+        <label>Daya rumah <select id="gol"></select></label>
+        <label>Beli token <select id="token"><option value="20000">Rp20.000</option><option value="50000">Rp50.000</option><option value="100000">Rp100.000</option><option value="200000">Rp200.000</option><option value="500000">Rp500.000</option><option value="1000000">Rp1.000.000</option></select></label>
+        <label>Tarif per kWh (Rp) <input id="tarif" type="number" inputmode="decimal" min="1" max="10000" step="0.01"></label>
+        <label>Pajak listrik daerah (%) <input id="pajak" type="number" inputmode="decimal" min="0" max="10" step="0.1"></label>
+      </div>
+      <p class="catat" id="catatTarif"></p>
+      <div class="awas" id="awas" hidden><p id="awasTeks"></p><button type="button" id="awasGeser"></button></div>
+      <h2>Yang paling makan token</h2>
+      <p class="catat" id="bulanan"></p>
+      <ol class="makan" id="makan"></ol>
+      <button type="button" class="tautan" id="makanSemua" hidden></button>
+      <div id="hematBagian"><h2>Supaya lebih awet</h2><ul class="hemat" id="hemat"></ul></div>
+      <details>
+        <summary>Cara menghitungnya</summary>
+        <p>Token dibagi pajak daerah, lalu dibagi tarif per kWh. Biaya admin aplikasi atau bank tidak mengurangi kWh.</p>
+        <p>Pemakaian tiap alat: watt × jam × bagian waktu alat itu benar-benar menarik daya. Kulkas, AC, dan setrika mati-hidup sendiri, jadi tidak dihitung penuh.</p>
+        <p>MCB dianggap turun begitu beban melewati daya rumah, atau kalau tarikan awal motor lebih dari 2,5 kali daya itu. MCB asli kadang bertahan beberapa menit.</p>
+        <p>Watt bawaan adalah perkiraan. Angka yang benar ada di label alatmu.</p>
+      </details>
+      <div class="bawah"><button type="button" class="tautan" id="bagikan">Salin tautan rumah ini</button><button type="button" class="tautan" id="ulang">Kembalikan ke awal</button></div>
+    </div>
+
+    <div role="tabpanel" id="isi-alat" aria-labelledby="tab-alat" hidden>
+      <p class="catat">Centang yang ada di rumahmu. Buka namanya untuk mengubah watt, jumlah, dan jam pakai. Angka di kanan adalah biayanya sebulan.</p>
+      <div id="daftar"></div>
+    </div>
+
+    <div role="tabpanel" id="isi-ukur" aria-labelledby="tab-ukur" hidden>
+      <p>Lampu merah di meteran berkedip makin cepat kalau listrik yang terpakai makin besar. Ketuk tombol ini setiap lampunya berkedip.</p>
+      <div class="isian satu"><label>Angka imp/kWh yang tercetak di meteran <select id="konstanta"><option>800</option><option>1000</option><option selected>1600</option><option>2000</option><option>3200</option><option>6400</option></select></label></div>
+      <button type="button" class="ketuk" id="ketuk"><i></i><span id="ketukTeks">Ketuk saat berkedip</span></button>
+      <div class="hasil" aria-live="polite"><p id="hasilUtama"></p><p class="catat" id="hasilRinci"></p></div>
+      <div class="bawah"><button type="button" class="tautan" id="banding" hidden>Jadikan pembanding</button><button type="button" class="tautan" id="ukurUlang" hidden>Ukur ulang</button></div>
+      <h2>Mencari watt asli satu alat</h2>
+      <p>Ukur sekali, tekan “Jadikan pembanding”, nyalakan alatnya, lalu ukur lagi. Selisihnya adalah watt alat itu.</p>
+      <h2>Mencari listrik yang bocor</h2>
+      <p>Matikan semua alat dan cabut colokannya. Kalau lampu meteran masih berkedip, masih ada yang memakai listrik. Kalau tidak ketemu juga, panggil teknisi listrik.</p>
+    </div>
+  </aside>
+</main>
+<div class="kabar" id="kabar" role="status"></div>
+</body>
+</html>
