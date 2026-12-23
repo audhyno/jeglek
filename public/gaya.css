@@ -85,6 +85,7 @@ h1 { font-size: 3.6rem; }
 .hemat span { color: var(--pudar); font-size: .95rem; } .hemat button { grid-column: 2; grid-row: 1 / 3; background: var(--tegel3); min-height: 44px; padding: 0 1rem; border-radius: 4px; font-weight: 500; }
 details { margin-top: 1.8rem; border-top: 1px solid var(--tegel3); padding-top: .4rem; } summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; } details p { color: var(--pudar); margin-bottom: .6rem; }
 .tautan { text-decoration: underline; text-underline-offset: 4px; min-height: 44px; font-weight: 500; padding: 0; } .bawah { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: .6rem; }
+.pembuat { margin-top: 1.5rem; } .pembuat a { color: inherit; text-underline-offset: 4px; }
 
 #daftar h3 { font-size: 1rem; font-weight: 600; margin: 1.2rem 0 .1rem; color: var(--kuning); }
 .alat { border-top: 1px solid var(--tegel3); } .alat > div:first-child { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; }
